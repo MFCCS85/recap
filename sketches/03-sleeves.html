@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>03 Sleeves — 2026 Recap Sketch</title>
+<style>
+  :root {
+    --bg: #161311;
+    --crate: #211c18;
+    --card: #29231e;
+    --ink: #f4efe6;
+    --muted: #ada393;
+    --accent: #e09f4c;
+    --border: rgba(244, 239, 230, 0.12);
+    --serif: Georgia, "Times New Roman", serif;
+    --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 24px 20px 64px; }
+  header {
+    display: flex; justify-content: space-between; align-items: flex-end; gap: 16px;
+    border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 22px; flex-wrap: wrap;
+  }
+  h1 { margin: 0; font-family: var(--serif); font-size: clamp(26px, 3vw, 38px); }
+  .sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .toggle-group { display: flex; gap: 8px; }
+  .btn {
+    border: 1px solid var(--border); background: var(--crate); color: var(--ink);
+    padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 13px;
+  }
+  .btn.active { background: var(--accent); color: #15120f; border-color: var(--accent); font-weight: 600; }
+
+  .crate-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 18px; }
+  .sleeve {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    overflow: hidden; transition: transform 0.2s ease, border-color 0.2s ease; cursor: pointer;
+    display: flex; flex-direction: column;
+  }
+  .sleeve:hover { transform: translateY(-3px); border-color: var(--accent); }
+  .sleeve.featured { grid-column: span 2; }
+  .cover {
+    position: relative; padding: 18px; min-height: 150px;
+    background: linear-gradient(135deg, var(--c1), var(--c2));
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .cover::after {
+    content: ""; position: absolute; right: 14px; top: 14px; width: 44px; height: 44px; border-radius: 50%;
+    background: radial-gradient(circle, #111 24%, #2d2926 26%, #111 60%, rgba(255,255,255,0.12) 62%, #111 66%);
+    opacity: 0.72;
+  }
+  .cv-top { font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.75); }
+  .cv-title { font-family: var(--serif); font-size: 21px; font-weight: 700; line-height: 1.2; max-width: 85%; margin: 8px 0 4px; }
+  .cv-art { font-size: 13px; color: rgba(255,255,255,0.82); }
+  .tracklist { padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; background: var(--crate); flex: 1; }
+  .tr-item {
+    display: grid; grid-template-columns: 34px 1fr 40px; gap: 8px; align-items: baseline;
+    font-size: 13px; padding: 4px 6px; border-radius: 4px;
+  }
+  .tr-item:hover { background: rgba(255,255,255,0.05); }
+  .tr-rk { font-family: var(--mono); font-size: 11px; color: var(--accent); }
+  .tr-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tr-sc { font-family: var(--mono); font-size: 12px; color: var(--muted); text-align: right; }
+  .sleeve.collapsed .tracklist { display: none; }
+  .sleeve-foot {
+    padding: 9px 14px; font-family: var(--mono); font-size: 11px; color: var(--muted);
+    display: flex; justify-content: space-between; border-top: 1px solid var(--border);
+  }
+
+  .flat-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+  .flat-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .flat-card .top { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 12px; color: var(--accent); }
+  .flat-card .t { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .flat-card .a { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  @media (max-width: 720px) { .sleeve.featured { grid-column: span 1; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Record Crate — Album Sleeves</h1>
+      <div class="sub">Top 6 albums alone carry 37 of your 100 tracks. Click any sleeve to toggle its inner tracklist.</div>
+    </div>
+    <div class="toggle-group">
+      <button type="button" class="btn active" id="modeCrate">Album Sleeves</button>
+      <button type="button" class="btn" id="modeFlat">1–100 Flat Rank</button>
+    </div>
+  </header>
+  <main id="content"></main>
+</div>
+
+<script src="../data/songs.js"></script>
+<script>
+const { songs } = window.RECAP_DATA;
+const COLORS = {
+  "Mineral / 90s Emo": ["#4d382c", "#241914"],
+  "Damian Ojeda Universe": ["#46244f", "#1d0f24"],
+  "america is a mistake": ["#562b23", "#22100d"],
+  "My Chemical Romance": ["#531920", "#1f090c"],
+  "Brazilian": ["#1c4732", "#0c1f16"],
+  "David Kauffman": ["#283546", "#10161e"],
+  "Hip-Hop / 2026": ["#2a333f", "#12151a"],
+  "Musicals & Showtunes": ["#57411b", "#241a0b"],
+  "Japan / K-Pop": ["#283452", "#101524"],
+  "Lusophone & Latin": ["#4b3620", "#1f160d"],
+  "Indie / Folk / Other": ["#343a2e", "#161914"]
+};
+
+const albumsMap = new Map();
+songs.forEach((s) => {
+  const albumLabel = s.album || `${s.title} (Single / Untyped)`;
+  const key = `${albumLabel}|||${s.artist}`;
+  if (!albumsMap.has(key)) {
+    albumsMap.set(key, { album: albumLabel, artist: s.artist, cluster: s.cluster, tracks: [], total: 0 });
+  }
+  const g = albumsMap.get(key);
+  g.tracks.push(s);
+  g.total += s.scrobbles;
+});
+
+const albums = [...albumsMap.values()].sort((a, b) => b.total - a.total || b.tracks.length - a.tracks.length);
+const content = document.getElementById("content");
+const btnCrate = document.getElementById("modeCrate");
+const btnFlat = document.getElementById("modeFlat");
+
+function renderCrate() {
+  btnCrate.classList.add("active");
+  btnFlat.classList.remove("active");
+  content.innerHTML = `<div class="crate-grid" id="crateGrid"></div>`;
+  const grid = document.getElementById("crateGrid");
+
+  albums.forEach((g, idx) => {
+    const card = document.createElement("article");
+    const isFeatured = g.tracks.length >= 5;
+    card.className = "sleeve" + (isFeatured ? " featured" : "") + (idx >= 12 ? " collapsed" : "");
+    const [c1, c2] = COLORS[g.cluster] || ["#333", "#111"];
+    card.style.setProperty("--c1", c1);
+    card.style.setProperty("--c2", c2);
+
+    card.innerHTML = `
+      <div class="cover">
+        <div class="cv-top">${g.cluster} · ${g.tracks.length} ${g.tracks.length === 1 ? "track" : "tracks"}</div>
+        <div>
+          <div class="cv-title"></div>
+          <div class="cv-art"></div>
+        </div>
+      </div>
+      <div class="tracklist"></div>
+      <div class="sleeve-foot">
+        <span>${g.total} album scrobbles</span>
+        <span>Best: #${g.tracks[0].rank}</span>
+      </div>
+    `;
+    card.querySelector(".cv-title").textContent = g.album;
+    card.querySelector(".cv-art").textContent = g.artist;
+
+    const tl = card.querySelector(".tracklist");
+    g.tracks.forEach((t) => {
+      const row = document.createElement("div");
+      row.className = "tr-item";
+      row.innerHTML = `<span class="tr-rk">#${t.rank}</span><span class="tr-name"></span><span class="tr-sc">${t.scrobbles}</span>`;
+      const nm = row.querySelector(".tr-name");
+      nm.textContent = t.title;
+      nm.title = t.title;
+      tl.appendChild(row);
+    });
+
+    card.addEventListener("click", () => card.classList.toggle("collapsed"));
+    grid.appendChild(card);
+  });
+}
+
+function renderFlat() {
+  btnFlat.classList.add("active");
+  btnCrate.classList.remove("active");
+  content.innerHTML = `<div class="flat-list" id="flatGrid"></div>`;
+  const grid = document.getElementById("flatGrid");
+  songs.forEach((s) => {
+    const card = document.createElement("div");
+    card.className = "flat-card";
+    card.innerHTML = `
+      <div class="top"><span>#${String(s.rank).padStart(2, "0")}</span><span>${s.scrobbles} scrobbles</span></div>
+      <div class="t"></div>
+      <div class="a"></div>
+    `;
+    const tEl = card.querySelector(".t");
+    tEl.textContent = s.title;
+    tEl.title = s.title;
+    card.querySelector(".a").textContent = `${s.artist}${s.album ? " · " + s.album : ""}`;
+    grid.appendChild(card);
+  });
+}
+
+btnCrate.addEventListener("click", renderCrate);
+btnFlat.addEventListener("click", renderFlat);
+renderCrate();
+</script>
+</body>
+</html>

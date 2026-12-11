@@ -1,0 +1,370 @@
+:root {
+  --bg: #040506;
+  --panel: #0a0b0e;
+  --panel-2: #111318;
+  --ink: #e6e0d2;
+  --muted: #8a8376;
+  --amber: #d4a24c;
+  --red: #d94538;
+  --sage: #6ea88c;
+  --hair: rgba(230, 224, 210, 0.11);
+  --hair-strong: rgba(230, 224, 210, 0.24);
+  --serif: "Fraunces", "Bodoni Moda", Georgia, serif;
+  --sans: "Plus Jakarta Sans", "Jost", system-ui, -apple-system, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+  background: radial-gradient(circle at 18% 12%, #12100d 0%, var(--bg) 60%);
+  color: var(--ink); font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Subtle CRT scanline & vignette overlay over the Wall */
+body::after {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 40;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0) 0px,
+      rgba(0, 0, 0, 0) 2px,
+      rgba(0, 0, 0, 0.18) 3px
+    ),
+    radial-gradient(circle at 50% 50%, transparent 58%, rgba(0, 0, 0, 0.65) 100%);
+}
+
+/* Analog Tape-Deck Header */
+.deck-bar {
+  height: 54px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; background: rgba(7, 8, 10, 0.94); border-bottom: 1px solid var(--hair-strong);
+  position: relative; z-index: 20;
+}
+.deck-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+
+.rec-btn {
+  appearance: none; border: 1px solid var(--red);
+  background: linear-gradient(180deg, rgba(217, 69, 56, 0.26), rgba(120, 26, 20, 0.22));
+  color: #fff2ee; font-family: var(--mono); font-size: 11px; font-weight: 700;
+  letter-spacing: 0.1em; text-transform: uppercase; padding: 7px 12px; border-radius: 4px;
+  cursor: pointer; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap;
+  transition: transform 0.14s ease, background 0.14s ease;
+}
+.rec-btn:hover { transform: translateY(-1px); background: rgba(217, 69, 56, 0.42); }
+.rec-dot {
+  width: 7px; height: 7px; border-radius: 50%; background: var(--red);
+  box-shadow: 0 0 8px var(--red);
+}
+
+.deck-title { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.deck-title b {
+  font-family: var(--mono); font-size: 13px; letter-spacing: 0.12em; color: var(--amber);
+  white-space: nowrap;
+}
+.deck-title span {
+  font-family: var(--mono); font-size: 11px; color: var(--muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.mini-arc {
+  display: flex; align-items: flex-end; gap: 2px; height: 22px; padding: 2px 6px;
+  border: 1px solid var(--hair); border-radius: 4px; background: rgba(255,255,255,0.02);
+  flex: 0 0 auto;
+}
+.mini-arc i {
+  display: block; width: 4px; background: rgba(110, 168, 140, 0.55); border-radius: 1px 1px 0 0;
+}
+.mini-arc i.peak { background: var(--amber); }
+
+.deck-right { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+.deck-select, .deck-search {
+  border: 1px solid var(--hair-strong); background: var(--panel); color: var(--ink);
+  font-family: var(--mono); font-size: 11px; padding: 6px 9px; border-radius: 4px; outline: none;
+}
+.deck-search { width: 145px; }
+.deck-select:focus, .deck-search:focus { border-color: var(--amber); }
+
+.status-led {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em;
+  padding: 5px 8px; border-radius: 4px; border: 1px solid rgba(110, 168, 140, 0.4);
+  color: var(--sage); background: rgba(110, 168, 140, 0.08); white-space: nowrap;
+}
+.status-led.demo { color: var(--amber); border-color: rgba(212, 162, 76, 0.45); background: rgba(212, 162, 76, 0.08); }
+
+/* Modo Ana Toggle Pill */
+.ana-mode-btn {
+  appearance: none; cursor: pointer; white-space: nowrap;
+  border: 1px solid rgba(226, 152, 178, 0.55);
+  background: linear-gradient(180deg, rgba(196, 108, 138, 0.18), rgba(140, 62, 92, 0.14));
+  color: #f4d8e2; font-family: "Cormorant Garamond", Georgia, serif; font-style: italic;
+  font-size: 14px; font-weight: 700; letter-spacing: 0.04em;
+  padding: 4px 13px 5px; border-radius: 999px;
+  transition: transform 0.16s ease, background 0.25s ease, border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+}
+.ana-mode-btn:hover {
+  transform: translateY(-1px);
+  border-color: #ebb0c5;
+  background: rgba(208, 118, 148, 0.30);
+  box-shadow: 0 0 14px rgba(218, 132, 162, 0.25);
+}
+
+/* Smooth Mode Transition */
+body, .deck-bar, .hover-plate {
+  transition: background 0.55s ease, color 0.45s ease, border-color 0.45s ease;
+}
+body::after { transition: opacity 0.55s ease; }
+.wall-wrap { transition: opacity 0.24s ease, transform 0.26s ease; }
+.wall-wrap.switching { opacity: 0; transform: translateY(6px); }
+
+/* ============================================================
+   MODO ANA — Sober, Editorial, Softly Feminine Stationery UI
+   Warm alabaster-linen, dried-peony dusty rose, champagne gold,
+   deep plum-espresso ink, zero CRT scanlines.
+   ============================================================ */
+body.modo-ana {
+  --bg: #faf5f1;
+  --panel: #fdf9f6;
+  --panel-2: #f4eae4;
+  --ink: #342027;
+  --muted: #846872;
+  --amber: #b35372;
+  --red: #b35372;
+  --sage: #6a8a7b;
+  --hair: rgba(94, 54, 68, 0.11);
+  --hair-strong: rgba(94, 54, 68, 0.22);
+  background: radial-gradient(circle at 22% 10%, #fffaf7 0%, #f6ece7 58%, #efe2dc 100%);
+  color: var(--ink);
+}
+body.modo-ana::after {
+  opacity: 0;
+}
+body.modo-ana .deck-bar {
+  background: rgba(253, 249, 246, 0.94);
+  border-bottom: 1px solid rgba(168, 114, 132, 0.24);
+  box-shadow: 0 4px 20px rgba(72, 38, 50, 0.04);
+}
+body.modo-ana .rec-btn {
+  border-color: #c26a86;
+  background: linear-gradient(180deg, #cb7390, #b35372);
+  color: #fffaf8;
+  border-radius: 999px;
+  font-family: var(--sans);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  box-shadow: 0 3px 10px rgba(179, 83, 114, 0.22);
+}
+body.modo-ana .rec-btn:hover { background: #a24564; }
+body.modo-ana .rec-dot { background: #fff5f8; box-shadow: 0 0 6px #fff; }
+body.modo-ana .deck-title b {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic; font-size: 21px; font-weight: 700; letter-spacing: 0.01em;
+  color: #8f3c58;
+}
+body.modo-ana .deck-title span {
+  font-family: var(--sans); font-size: 11px; color: #846872;
+}
+body.modo-ana .mini-arc {
+  border-color: rgba(168, 114, 132, 0.24);
+  background: rgba(194, 106, 134, 0.05);
+  border-radius: 999px; padding: 3px 9px;
+}
+body.modo-ana .mini-arc i { background: rgba(181, 112, 134, 0.42); }
+body.modo-ana .mini-arc i.peak { background: #b35372; }
+body.modo-ana .deck-select, body.modo-ana .deck-search {
+  background: #ffffff; color: #342027;
+  border: 1px solid rgba(168, 114, 132, 0.30);
+  border-radius: 999px; padding: 5px 12px;
+  font-family: var(--sans); font-size: 11px;
+}
+body.modo-ana .deck-select:focus, body.modo-ana .deck-search:focus { border-color: #b35372; }
+body.modo-ana .status-led {
+  background: rgba(106, 138, 123, 0.10); border-color: rgba(106, 138, 123, 0.35);
+  color: #4b6e5e; border-radius: 999px;
+}
+body.modo-ana .status-led.demo {
+  background: rgba(197, 147, 90, 0.12); border-color: rgba(197, 147, 90, 0.38); color: #8f6333;
+}
+body.modo-ana .ana-mode-btn {
+  background: #342027; border-color: #342027; color: #fdf5f7;
+  font-family: var(--mono); font-style: normal; font-size: 10px;
+  letter-spacing: 0.08em; text-transform: uppercase; padding: 6px 12px;
+}
+body.modo-ana .ana-mode-btn:hover { background: #4d2f3a; box-shadow: 0 4px 12px rgba(52, 32, 39, 0.2); }
+
+body.modo-ana .col-ruler { color: rgba(112, 74, 88, 0.52); }
+body.modo-ana .tile {
+  border-radius: 6px;
+  border: 1px solid rgba(154, 106, 122, 0.22);
+  box-shadow: 0 1px 4px rgba(72, 38, 50, 0.04);
+}
+body.modo-ana .tile:hover {
+  border-color: #b35372;
+  box-shadow: 0 14px 32px rgba(84, 42, 58, 0.18), 0 0 0 1px #b35372;
+}
+body.modo-ana .tile.live { border-color: rgba(179, 83, 114, 0.48); }
+body.modo-ana .tile.dimmed { opacity: 0.22; filter: saturate(0.25); }
+body.modo-ana .tile.matched { border-color: #b35372; box-shadow: 0 0 0 1.5px rgba(179, 83, 114, 0.45); }
+body.modo-ana .tile .r { color: #6a4452; }
+body.modo-ana .tile.hero .r { color: #b35372; }
+body.modo-ana .tile .sc { color: rgba(94, 58, 70, 0.64); }
+body.modo-ana .tile .t {
+  font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; font-weight: 700;
+  font-size: 13.5px; color: #342027; text-shadow: none;
+}
+body.modo-ana .tile.hero .t { font-size: 18px; }
+body.modo-ana .tile .a { font-family: var(--sans); font-size: 9.5px; color: #7a5864; }
+
+/* Cover-backed live tiles in Modo Ana get a refined warm plum-veil scrim for crisp ivory legibility */
+body.modo-ana .tile.has-cover .tile-cover { filter: saturate(0.88) contrast(1.03) brightness(0.76); }
+body.modo-ana .tile.has-cover .tile-scrim {
+  background: linear-gradient(180deg, rgba(48, 24, 34, 0.44) 0%, rgba(48, 24, 34, 0.14) 44%, rgba(42, 20, 30, 0.84) 100%);
+}
+body.modo-ana .tile.has-cover .r,
+body.modo-ana .tile.has-cover .sc,
+body.modo-ana .tile.has-cover .a { color: rgba(255, 245, 247, 0.90); }
+body.modo-ana .tile.has-cover .t { color: #fffaf8; text-shadow: 0 1px 6px rgba(34, 14, 22, 0.65); }
+
+body.modo-ana .hover-plate {
+  background: rgba(254, 250, 248, 0.98);
+  border: 1px solid rgba(179, 83, 114, 0.45);
+  border-radius: 10px;
+  box-shadow: 0 22px 54px rgba(74, 36, 50, 0.18);
+}
+body.modo-ana .hp-cover-wrap { border-color: rgba(179, 83, 114, 0.24); border-radius: 6px; }
+body.modo-ana .hp-cover-wrap span { background: rgba(52, 32, 39, 0.84); color: #f9d9e4; border-radius: 99px; }
+body.modo-ana .hp-rank { color: #b35372; font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; font-size: 24px; }
+body.modo-ana .hp-scrob { color: #8c5a6a; }
+body.modo-ana .hp-title { font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; font-size: 19px; color: #342027; }
+body.modo-ana .hp-sub { color: #7e5d68; }
+body.modo-ana .hp-foot { color: #94747f; }
+
+/* 9-Column Rank-Weighted Dark Analog Wall */
+.wall-wrap {
+  position: relative; width: 100%; height: calc(100vh - 54px);
+  padding: 12px 14px 18px; display: flex; gap: 7px; align-items: stretch;
+}
+.col {
+  flex: 1 1 0; display: flex; flex-direction: column; gap: 5px; min-width: 0; height: 100%;
+}
+.col-ruler {
+  font-family: var(--mono); font-size: 9px; letter-spacing: 0.16em;
+  color: rgba(230, 224, 210, 0.42); text-align: center; padding-top: 2px; flex: 0 0 auto;
+}
+
+.tile {
+  position: relative; border-radius: 3px; cursor: pointer; overflow: hidden;
+  border: 1px solid rgba(230, 224, 210, 0.12);
+  background: linear-gradient(155deg, var(--c1), var(--c2));
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s, opacity 0.2s, box-shadow 0.22s;
+  display: flex; flex-direction: column; justify-content: space-between;
+  padding: 6px 8px; min-height: 0;
+}
+.tile.dimmed { opacity: 0.16; filter: grayscale(0.8); }
+.tile.matched { border-color: var(--amber); box-shadow: 0 0 0 1px rgba(212, 162, 76, 0.45); }
+
+/* Cover backdrop inside enriched live tiles */
+.tile-art {
+  position: absolute; inset: 0; pointer-events: none; overflow: hidden;
+}
+.tile-cover {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  filter: saturate(0.75) contrast(1.12) brightness(0.55);
+  transition: transform 0.3s ease, filter 0.3s ease;
+}
+.tile-scrim {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(4, 5, 6, 0.56) 0%, rgba(4, 5, 6, 0.16) 44%, rgba(4, 5, 6, 0.9) 100%);
+}
+.tile:hover .tile-cover {
+  transform: scale(1.06); filter: saturate(1) contrast(1.08) brightness(0.76);
+}
+
+.tile:hover {
+  transform: scale(1.045); z-index: 25; border-color: var(--amber);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.92), 0 0 0 1px var(--amber);
+}
+
+.tile-top {
+  position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 4px;
+}
+.tile .r {
+  font-family: var(--mono); font-size: 10px; font-weight: 700; color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.tile.hero .r { font-size: 13px; color: var(--amber); }
+.tile.live { border-color: rgba(212, 162, 76, 0.45); }
+.live-tag {
+  font-family: var(--mono); font-size: 8px; letter-spacing: 0.08em; padding: 1px 4px;
+  border-radius: 2px; background: rgba(217, 69, 56, 0.85); color: #fff;
+}
+.tile .sc {
+  font-family: var(--mono); font-size: 9px; color: rgba(230, 224, 210, 0.72);
+  font-variant-numeric: tabular-nums;
+}
+
+.tile .meta { position: relative; z-index: 2; min-width: 0; }
+.tile .t {
+  font-family: var(--serif); font-size: 12px; font-weight: 600; color: #f6f0e2;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.18;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+}
+.tile.hero .t {
+  font-size: 16px; white-space: normal;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+}
+.tile .a {
+  font-family: var(--mono); font-size: 9px; color: rgba(230, 224, 210, 0.72);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px;
+}
+
+.tile.compact { padding: 2px 6px; justify-content: center; }
+.tile.compact .meta, .tile.compact .live-tag { display: none; }
+.tile.compact .tile-top { width: 100%; }
+
+/* Darkroom Contact-Sheet Hover Plate */
+.hover-plate {
+  position: fixed; z-index: 60; pointer-events: none; width: 348px; max-width: calc(100vw - 24px);
+  background: rgba(8, 9, 12, 0.96); border: 1px solid var(--amber);
+  border-radius: 6px; padding: 12px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.95);
+  opacity: 0; transform: translateY(6px) scale(0.97);
+  transition: opacity 0.14s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hover-plate.show { opacity: 1; transform: translateY(0) scale(1); }
+
+.hp-cover-wrap {
+  display: none; position: relative; height: 96px; margin-bottom: 10px;
+  border: 1px solid var(--hair-strong); overflow: hidden; background: #111318;
+  border-radius: 3px;
+}
+.hp-cover-wrap.has-media { display: block; }
+.hp-cover-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; filter: contrast(1.08); }
+.hp-cover-wrap span {
+  position: absolute; bottom: 4px; left: 6px; font-family: var(--mono); font-size: 9px;
+  letter-spacing: 0.08em; background: rgba(4, 5, 6, 0.84); color: var(--amber); padding: 2px 6px;
+}
+
+.hp-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+.hp-rank { font-family: var(--mono); font-size: 20px; font-weight: 700; color: var(--amber); }
+.hp-scrob { font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; color: var(--sage); }
+.hp-title {
+  font-family: var(--serif); font-size: 16px; font-weight: 600; color: var(--ink);
+  line-height: 1.22; margin-bottom: 3px;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.hp-sub { font-size: 11px; color: var(--muted); margin-bottom: 8px; line-height: 1.35; }
+.hp-spark { width: 100%; height: 28px; display: block; margin-bottom: 7px; border-bottom: 1px solid var(--hair); }
+.hp-foot {
+  display: flex; justify-content: space-between; font-family: var(--mono);
+  font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+}
+
+@media (max-width: 820px) {
+  html, body { overflow: auto; height: auto; }
+  .deck-bar { height: auto; flex-wrap: wrap; padding: 10px 12px; }
+  .mini-arc { display: none; }
+  .wall-wrap { height: auto; flex-direction: column; }
+  .tile { min-height: 56px; }
+  .tile.compact .meta { display: block; }
+}

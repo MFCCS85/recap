@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>04 Constellation — 2026 Recap Sketch</title>
+<style>
+  :root {
+    --bg: #070910;
+    --hud: rgba(11, 14, 24, 0.9);
+    --border: rgba(255, 255, 255, 0.14);
+    --ink: #eef2fa;
+    --muted: #98a2b8;
+    --gold: #f0c975;
+    --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font-family: var(--sans); }
+  canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
+
+  .hud-top {
+    position: fixed; top: 14px; left: 14px; right: 14px; display: flex; justify-content: space-between;
+    align-items: center; gap: 12px; pointer-events: none; flex-wrap: wrap;
+  }
+  .badge, .filter-bar {
+    pointer-events: auto; background: var(--hud); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 14px; backdrop-filter: blur(8px);
+  }
+  .badge h1 { margin: 0; font-size: 15px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); }
+  .badge p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+  .filter-bar { display: flex; gap: 6px; flex-wrap: wrap; max-width: 680px; }
+  .cbtn {
+    border: 1px solid var(--border); background: transparent; color: var(--ink);
+    font-size: 11px; padding: 4px 9px; border-radius: 999px; cursor: pointer;
+  }
+  .cbtn.active { background: var(--gold); color: #0b0d14; border-color: var(--gold); font-weight: 600; }
+
+  .hud-card {
+    position: fixed; left: 14px; bottom: 14px; width: 340px; max-width: calc(100vw - 28px);
+    background: var(--hud); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;
+    backdrop-filter: blur(8px);
+  }
+  .hc-kicker { font-family: var(--mono); font-size: 11px; color: var(--gold); text-transform: uppercase; }
+  .hc-title { font-size: 17px; font-weight: 700; margin: 4px 0; overflow-wrap: anywhere; }
+  .hc-meta { font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+
+<div class="hud-top">
+  <div class="badge">
+    <h1>Sonic Archipelago — 100 Songs</h1>
+    <p>Node size = scrobbles · Lines link shared albums · Hover or click any star</p>
+  </div>
+  <div class="filter-bar" id="filters"></div>
+</div>
+
+<aside class="hud-card" id="card">
+  <div class="hc-kicker" id="hcKicker">Rank #01 · 56 scrobbles</div>
+  <div class="hc-title" id="hcTitle">Gloria</div>
+  <div class="hc-meta" id="hcMeta">Mineral · The Power of Failing</div>
+</aside>
+
+<script src="../data/songs.js"></script>
+<script>
+const { songs } = window.RECAP_DATA;
+const ISLANDS = {
+  "Mineral / 90s Emo":       { cx: 0.22, cy: 0.30, color: "#e8a86b" },
+  "america is a mistake":    { cx: 0.43, cy: 0.23, color: "#eb7260" },
+  "Damian Ojeda Universe":   { cx: 0.72, cy: 0.28, color: "#c287f5" },
+  "My Chemical Romance":     { cx: 0.50, cy: 0.50, color: "#ef5b72" },
+  "David Kauffman":          { cx: 0.20, cy: 0.62, color: "#78b7e8" },
+  "Brazilian":               { cx: 0.76, cy: 0.64, color: "#5cd195" },
+  "Lusophone & Latin":       { cx: 0.57, cy: 0.76, color: "#f0be59" },
+  "Hip-Hop / 2026":          { cx: 0.36, cy: 0.78, color: "#689ef2" },
+  "Musicals & Showtunes":    { cx: 0.14, cy: 0.84, color: "#f5d778" },
+  "Japan / K-Pop":           { cx: 0.87, cy: 0.44, color: "#7de2e8" },
+  "Indie / Folk / Other":    { cx: 0.40, cy: 0.52, color: "#b6c7a3" }
+};
+
+const clusterNames = ["All", ...Object.keys(ISLANDS)];
+let activeCluster = "All";
+let lockedRank = 1;
+let hovered = null;
+
+// Deterministic layout per island
+const grouped = new Map();
+songs.forEach((s) => {
+  if (!grouped.has(s.cluster)) grouped.set(s.cluster, []);
+  grouped.get(s.cluster).push(s);
+});
+
+const nodes = [];
+grouped.forEach((list, cluster) => {
+  const island = ISLANDS[cluster] || { cx: 0.5, cy: 0.5, color: "#ccc" };
+  list.forEach((song, idx) => {
+    const angle = idx * 2.39996;
+    const dist = 0.025 + Math.sqrt(idx + 0.5) * 0.032;
+    nodes.push({
+      song,
+      nx: Math.min(0.94, Math.max(0.06, island.cx + Math.cos(angle) * dist)),
+      ny: Math.min(0.90, Math.max(0.14, island.cy + Math.sin(angle) * dist * 0.92)),
+      r: 4 + (song.scrobbles / 56) * 12,
+      color: island.color
+    });
+  });
+});
+
+// Precompute shared-album edges
+const edges = [];
+for (let i = 0; i < nodes.length; i++) {
+  for (let j = i + 1; j < nodes.length; j++) {
+    if (nodes[i].song.album && nodes[i].song.album === nodes[j].song.album) {
+      edges.push([i, j]);
+    }
+  }
+}
+
+const canvas = document.getElementById("sky");
+const ctx = canvas.getContext("2d");
+
+function updateCard(s) {
+  document.getElementById("hcKicker").textContent = `Rank #${String(s.rank).padStart(2, "0")} · ${s.scrobbles} scrobbles · ${s.cluster}`;
+  document.getElementById("hcTitle").textContent = s.title;
+  document.getElementById("hcMeta").textContent = `${s.artist}${s.album ? " · " + s.album : ""}`;
+}
+
+function draw() {
+  const dpr = window.devicePixelRatio || 1;
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  const focusNode = hovered || nodes.find((n) => n.song.rank === lockedRank);
+
+  // Island labels
+  ctx.font = "600 11px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  Object.entries(ISLANDS).forEach(([name, isl]) => {
+    if (activeCluster !== "All" && activeCluster !== name) return;
+    ctx.fillStyle = "rgba(255,255,255,0.22)";
+    ctx.fillText(name.toUpperCase(), isl.cx * w, isl.cy * h - 54);
+  });
+
+  // Edges
+  edges.forEach(([i, j]) => {
+    const a = nodes[i];
+    const b = nodes[j];
+    if (activeCluster !== "All" && a.song.cluster !== activeCluster && b.song.cluster !== activeCluster) return;
+    const isHot = focusNode && (focusNode === a || focusNode === b);
+    ctx.beginPath();
+    ctx.moveTo(a.nx * w, a.ny * h);
+    ctx.lineTo(b.nx * w, b.ny * h);
+    ctx.strokeStyle = isHot ? "rgba(240, 201, 117, 0.55)" : "rgba(255, 255, 255, 0.07)";
+    ctx.lineWidth = isHot ? 1.5 : 1;
+    ctx.stroke();
+  });
+
+  // Nodes
+  nodes.forEach((n) => {
+    const dim = activeCluster !== "All" && n.song.cluster !== activeCluster;
+    const x = n.nx * w;
+    const y = n.ny * h;
+    const isFocus = focusNode === n;
+
+    ctx.globalAlpha = dim ? 0.14 : 1;
+    ctx.beginPath();
+    ctx.arc(x, y, isFocus ? n.r + 3 : n.r, 0, Math.PI * 2);
+    ctx.fillStyle = n.color;
+    ctx.fill();
+
+    if (isFocus || n.song.rank <= 5) {
+      ctx.strokeStyle = isFocus ? "#ffffff" : "rgba(255,255,255,0.5)";
+      ctx.lineWidth = isFocus ? 2 : 1;
+      ctx.stroke();
+      ctx.font = "600 11px system-ui, sans-serif";
+      ctx.fillStyle = "#eef2fa";
+      ctx.textAlign = "left";
+      const label = `#${n.song.rank} ${n.song.title.slice(0, 26)}`;
+      ctx.fillText(label, x + n.r + 6, y + 4);
+    }
+  });
+  ctx.globalAlpha = 1;
+}
+
+const filtersEl = document.getElementById("filters");
+function renderFilters() {
+  filtersEl.innerHTML = "";
+  clusterNames.forEach((name) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "cbtn" + (activeCluster === name ? " active" : "");
+    btn.textContent = name;
+    btn.addEventListener("click", () => {
+      activeCluster = name;
+      renderFilters();
+      draw();
+    });
+    filtersEl.appendChild(btn);
+  });
+}
+
+function hitTest(clientX, clientY) {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  let best = null;
+  let bestD = Infinity;
+  for (const n of nodes) {
+    if (activeCluster !== "All" && n.song.cluster !== activeCluster) continue;
+    const dx = n.nx * w - clientX;
+    const dy = n.ny * h - clientY;
+    const d = Math.hypot(dx, dy);
+    if (d <= n.r + 8 && d < bestD) {
+      best = n;
+      bestD = d;
+    }
+  }
+  return best;
+}
+
+canvas.addEventListener("mousemove", (e) => {
+  const hit = hitTest(e.clientX, e.clientY);
+  if (hit !== hovered) {
+    hovered = hit;
+    if (hit) updateCard(hit.song);
+    draw();
+  }
+});
+
+canvas.addEventListener("click", (e) => {
+  const hit = hitTest(e.clientX, e.clientY);
+  if (hit) {
+    lockedRank = hit.song.rank;
+    updateCard(hit.song);
+    draw();
+  }
+});
+
+window.addEventListener("resize", draw);
+renderFilters();
+updateCard(songs[0]);
+draw();
+</script>
+</body>
+</html>

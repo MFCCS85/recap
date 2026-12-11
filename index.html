@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026 Recap // Analog Wall — ReallyBigTowers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;0,6..96,900;1,6..96,500;1,6..96,700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Cinzel+Decorative:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,600&family=IM+Fell+English:ital@0;1&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;600;700&family=Oswald:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Special+Elite&family=Syne:wght@600;700;800&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="src/wall.css">
+<link rel="stylesheet" href="src/stage.css">
+</head>
+<body>
+<header class="deck-bar">
+  <div class="deck-left">
+    <button type="button" class="rec-btn" id="playShowcaseBtn">
+      <span class="rec-dot"></span> Play Live Stages
+    </button>
+    <div class="deck-title">
+      <b id="deckBrand">2026_RECAP.WALL</b>
+      <span id="summarySpan">100 tracks · 1,998 top-100 plays · 12 beat-locked lyric stages</span>
+    </div>
+    <div class="mini-arc" id="miniArc" title="2026 Monthly Listening Arc (Apr peak ~1,350)"></div>
+  </div>
+  <div class="deck-right">
+    <button type="button" class="ana-mode-btn" id="modeAnaBtn" title="Alternar para o Modo Ana (100 músicas)">✿ modo ana</button>
+    <select class="deck-select" id="clusterFilter" aria-label="Filter cluster"></select>
+    <input class="deck-search" type="search" id="searchBox" placeholder="grep track / artist…">
+    <span class="status-led" id="audioModeBadge">HTTP :: YT_AUDIO</span>
+  </div>
+</header>
+
+<main class="wall-wrap" id="wall" aria-label="100 songs ranked by scrobbles"></main>
+
+<aside class="hover-plate" id="hoverPlate" aria-hidden="true">
+  <div class="hp-cover-wrap" id="hpCoverWrap">
+    <img id="hpCoverImg" alt="">
+    <span id="hpCoverTag">COVER</span>
+  </div>
+  <div class="hp-head">
+    <span class="hp-rank" id="hpRank">[01]</span>
+    <span class="hp-scrob" id="hpScrob">56×</span>
+  </div>
+  <div class="hp-title" id="hpTitle"></div>
+  <div class="hp-sub" id="hpSub"></div>
+  <canvas class="hp-spark" id="hpSpark"></canvas>
+  <div class="hp-foot"><span id="hpCluster"></span><span id="hpHint">CLICK TO LAUNCH</span></div>
+</aside>
+
+<!-- Full-screen Audio-Reactive Stage (Classic + Bespoke Full-Screen Worlds) -->
+<div id="stage-root" role="dialog" aria-modal="true" aria-label="Lyric video stage">
+  <div id="stageWorld" class="stage-world"></div>
+  <canvas class="stage-canvas" id="stageCanvas"></canvas>
+  <div class="stage-ui">
+    <div class="st-top">
+      <div class="st-id">
+        <div class="st-no" id="stNo">01</div>
+        <div class="st-meta-col">
+          <h2 class="st-title" id="stTitle"></h2>
+          <div class="st-sub" id="stSub"></div>
+        </div>
+      </div>
+      <div class="st-top-actions">
+        <span class="st-chip" id="stClockChip">YOUTUBE AUDIO</span>
+        <button type="button" class="st-close" id="stClose">← Wall (Esc)</button>
+      </div>
+    </div>
+
+    <div class="st-center">
+      <div class="lyr-box" id="lyrBox"></div>
+    </div>
+
+    <div class="st-dock">
+      <canvas class="bar-graph" id="barGraph" title="Click or drag to seek"></canvas>
+      <div class="seek-rail" id="seekRail">
+        <div class="seek-fill" id="seekFill"></div>
+        <div class="seek-knob" id="seekKnob"></div>
+      </div>
+      <div class="dock-row">
+        <div class="dock-left">
+          <button type="button" class="dock-btn" id="dockPrev">← Prev</button>
+          <button type="button" class="dock-btn primary" id="dockPlay">Pause</button>
+          <button type="button" class="dock-btn" id="dockNext">Next →</button>
+          <span class="dock-time" id="dockTime">0:00 / 0:00</span>
+        </div>
+        <div class="dock-right">
+          <button type="button" class="dock-btn" id="dockClockToggle" title="Toggle between hidden YouTube audio and offline Visual Clock">Audio: YouTube</button>
+          <label class="vol-wrap">Vol <input type="range" id="dockVol" min="0" max="100" value="80"></label>
+          <a class="dock-link" id="dockYtLink" href="#" target="_blank" rel="noopener">YouTube ↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="yt-host" aria-hidden="true"><div id="yt-player"></div></div>
+
+<div id="fileNotice" style="display:none;position:fixed;bottom:16px;right:16px;z-index:200;max-width:420px;background:#0c0e13;border:1px solid #d4a24c;border-radius:6px;padding:12px 14px;color:#e6e0d2;font-family:monospace;font-size:12px;box-shadow:0 16px 40px rgba(0,0,0,0.85);">
+  <b style="color:#d4a24c;">OPEN VIA LOCAL SERVER FOR MODULES &amp; YT AUDIO</b>
+  <p style="margin:6px 0 0;color:#9b9487;">Run <code>node tools/serve.mjs</code> or double-click <code>start-recap.bat</code> → <code>http://localhost:4173/</code>.</p>
+</div>
+
+<script src="data/songs.js"></script>
+<script src="data/tracks/index.js"></script>
+<script src="data/songs_ana.js"></script>
+<script src="data/tracks_ana/index.js"></script>
+<script>
+if (location.protocol === "file:") {
+  window.__RECAP_BOOTED = false;
+  setTimeout(() => {
+    if (!window.__RECAP_BOOTED) {
+      document.getElementById("fileNotice").style.display = "block";
+    }
+  }, 500);
+}
+</script>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>

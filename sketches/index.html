@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gate 1 — 2026 Recap Concept Sketches (ReallyBigTowers)</title>
+<style>
+  :root {
+    --bg: #070709;
+    --panel: #101015;
+    --border: rgba(228, 189, 106, 0.22);
+    --gold: #e4bd6a;
+    --gold-bright: #f7e4b2;
+    --ink: #f3eee4;
+    --muted: #9e9585;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; overflow: hidden; }
+  .shell { display: grid; grid-template-rows: auto 1fr; height: 100vh; }
+  header {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 12px 18px; background: var(--panel); border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .brand { display: flex; flex-direction: column; gap: 2px; }
+  .brand h1 { margin: 0; font-size: 15px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-bright); }
+  .brand p { margin: 0; font-size: 12px; color: var(--muted); }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tab {
+    appearance: none; border: 1px solid var(--border); background: rgba(255,255,255,0.02);
+    color: var(--ink); padding: 8px 13px; border-radius: 6px; cursor: pointer;
+    font-size: 13px; font-weight: 500; transition: all 0.16s ease;
+    display: flex; align-items: center; gap: 7px;
+  }
+  .tab:hover { border-color: var(--gold); background: rgba(228, 189, 106, 0.08); }
+  .tab.active {
+    background: linear-gradient(135deg, rgba(228, 189, 106, 0.24), rgba(142, 106, 42, 0.18));
+    border-color: var(--gold); color: var(--gold-bright);
+  }
+  .tab .num { font-size: 11px; color: var(--gold); font-variant-numeric: tabular-nums; }
+  .actions { display: flex; align-items: center; gap: 12px; }
+  .thesis {
+    font-size: 12px; color: var(--muted); max-width: 380px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .open-link {
+    text-decoration: none; color: #09090b; background: var(--gold);
+    padding: 7px 12px; border-radius: 6px; font-size: 12px; font-weight: 600;
+    letter-spacing: 0.04em; white-space: nowrap;
+  }
+  .open-link:hover { background: var(--gold-bright); }
+  main { position: relative; width: 100%; height: 100%; background: #000; }
+  iframe { width: 100%; height: 100%; border: 0; display: block; background: #050506; }
+  @media (max-width: 960px) { .thesis { display: none; } }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div class="brand">
+      <h1>Gate 1 Concept Review — ReallyBigTowers 2026</h1>
+      <p>5 working real-data HTML sketches (100 tracks · 1,998 top-100 scrobbles)</p>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Gate 1 Sketches"></nav>
+    <div class="actions">
+      <span class="thesis" id="thesis"></span>
+      <a class="open-link" id="openLink" href="01-wall.html" target="_blank" rel="noopener">Open standalone ↗</a>
+    </div>
+  </header>
+  <main>
+    <iframe id="preview" src="01-wall.html" title="Sketch preview"></iframe>
+  </main>
+</div>
+<script>
+const SKETCHES = [
+  {
+    id: "01",
+    name: "Wall",
+    file: "01-wall.html",
+    thesis: "a327ex-style obsidian & gold rank-weighted cabinet — all 100 tracks in one viewport, hover plates, full-screen stages."
+  },
+  {
+    id: "02",
+    name: "Chart",
+    file: "02-chart.html",
+    thesis: "Editorial scrobble ledger anchored by the Jan–Dec 2026 skyline (April peak), cluster pills, search/sort & detail pane."
+  },
+  {
+    id: "03",
+    name: "Sleeves",
+    file: "03-sleeves.html",
+    thesis: "Album-first record crate highlighting that 6 albums hold 37/100 tracks, with slide-out tracklists & 1–100 toggle."
+  },
+  {
+    id: "04",
+    name: "Constellation",
+    file: "04-constellation.html",
+    thesis: "Interactive sonic archipelago mapping all 100 songs into cluster islands with shared-album/artist links."
+  },
+  {
+    id: "05",
+    name: "Editorial",
+    file: "05-editorial.html",
+    thesis: "Liner-notes magazine spreads: Cover, Top 10 Hero Spreads, Cluster Chapters, and 3-column 1–100 Back-Cover Index."
+  }
+];
+
+const tabsEl = document.getElementById("tabs");
+const previewEl = document.getElementById("preview");
+const thesisEl = document.getElementById("thesis");
+const openLinkEl = document.getElementById("openLink");
+
+function selectSketch(idx) {
+  const item = SKETCHES[idx];
+  [...tabsEl.children].forEach((btn, i) => btn.classList.toggle("active", i === idx));
+  previewEl.src = item.file;
+  thesisEl.textContent = item.thesis;
+  thesisEl.title = item.thesis;
+  openLinkEl.href = item.file;
+}
+
+SKETCHES.forEach((s, idx) => {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "tab" + (idx === 0 ? " active" : "");
+  btn.innerHTML = `<span class="num">${s.id}</span><span>${s.name}</span>`;
+  btn.addEventListener("click", () => selectSketch(idx));
+  tabsEl.appendChild(btn);
+});
+
+selectSketch(0);
+</script>
+</body>
+</html>
