@@ -1,4 +1,5 @@
 import { AudioClock, drawBarGraph, fmtTime, loadCoverImage, makeLyrics, makeSound } from "./engine.js";
+import { ALBUM_WORLDS } from "./stages/world_registry.js";
 
 window.__RECAP_BOOTED = true;
 
@@ -40,29 +41,10 @@ const COL_BUCKETS = [
   [84, 100],
 ];
 
-// Full-screen bespoke album-world stages per mode
-const ALBUM_WORLDS_DEFAULT = {
-  1: "./stages/view_power_of_failing.js",
-  2: "./stages/view_power_of_failing.js",
-  8: "./stages/view_power_of_failing.js",
-  9: "./stages/view_power_of_failing.js",
-  3: "./stages/view_ninatahec.js",
-  4: "./stages/view_america_mistake.js",
-  5: "./stages/view_america_mistake.js",
-  10: "./stages/view_america_mistake.js",
-  15: "./stages/view_america_mistake.js",
-  25: "./stages/view_america_mistake.js",
-  29: "./stages/view_america_mistake.js",
-  61: "./stages/view_america_mistake.js",
-  6: "./stages/view_pernadas.js",
-  7: "./stages/view_bedroque.js",
-  11: "./stages/view_iceman.js",
-  14: "./stages/view_moleque.js",
-  22: "./stages/view_trha.js",
-  36: "./stages/view_moleque.js",
-  56: "./stages/view_moleque.js",
-  68: "./stages/view_selvagens.js",
-};
+// Full-screen bespoke album-world stages per mode. The default-mode registry
+// lives in src/stages/world_registry.js (one world per album in the Top 100).
+const ALBUM_WORLDS_DEFAULT = ALBUM_WORLDS;
+const WORLD_COUNT_DEFAULT = new Set(Object.values(ALBUM_WORLDS)).size;
 
 const ALBUM_WORLDS_ANA = {
   1: "./stages/view_buckley.js",
@@ -75,7 +57,7 @@ const ALBUM_WORLDS_ANA = {
   72: "./stages/view_selvagens.js",
 };
 
-const BESPOKE_CANVAS_RANKS_DEFAULT = new Set([18, 20]);
+const BESPOKE_CANVAS_RANKS_DEFAULT = new Set([]);
 
 const MODES = {
   default: () => ({
@@ -85,7 +67,7 @@ const MODES = {
     albumWorlds: ALBUM_WORLDS_DEFAULT,
     bespokeCanvas: BESPOKE_CANVAS_RANKS_DEFAULT,
     clusterColors: CLUSTER_COLORS_DEFAULT,
-    flagshipCount: 9,
+    flagshipCount: WORLD_COUNT_DEFAULT,
     brand: "2026_RECAP.WALL",
     playLabel: "Play Live Stages",
     searchPlaceholder: "grep track / artist…",
@@ -214,7 +196,7 @@ function showPlate(song, e) {
   hpSub.textContent = `${song.artist}${song.album ? " · " + song.album : ""}`;
   hpCluster.textContent = song.cluster;
   hpHint.textContent = isFlagship
-    ? "BESPOKE 3D WORLD"
+    ? "BESPOKE ALBUM WORLD"
     : isLive
     ? "LIVE BEAT STAGE"
     : "CLICK TO PREVIEW";
@@ -456,7 +438,13 @@ const clock = new AudioClock({
 
 async function loadStageModule(rank) {
   if (modeCfg.albumWorlds[rank]) {
-    return import(modeCfg.albumWorlds[rank]);
+    try {
+      return await import(modeCfg.albumWorlds[rank]);
+    } catch (err) {
+      // A world that failed to load must never break the stage.
+      console.error(`Album world for #${rank} failed to load:`, err);
+      return import("./stages/view_error.js");
+    }
   }
   const pad = String(rank).padStart(3, "0");
   if (modeCfg.bespokeCanvas.has(rank)) {

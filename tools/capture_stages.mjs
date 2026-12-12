@@ -88,7 +88,7 @@ try {
         `--screenshot=${outFile}`,
         url,
       ],
-      { encoding: "utf8", timeout: 30000 }
+      { stdio: "ignore", timeout: 40000 }
     );
 
     if (fs.existsSync(outFile) && fs.statSync(outFile).size > 5000) {

@@ -1,0 +1,9 @@
+# Local screenshot / capture pipeline output
+out/
+tools/.tmp/
+tools/.tmp-enrich/
+
+# Scratch
+*.raw
+*.pcm
+*.log
